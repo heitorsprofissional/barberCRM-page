@@ -1,0 +1,1341 @@
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BarberCRM – Gestão completa para barbearias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    :root {
+      /* brand — matches app globals.css */
+      --bg:        #f8f9fa;
+      --fg:        #111827;
+      --muted:     #6b7280;
+      --blue:      #2563eb;
+      --blue-hi:   #3b82f6;
+      --blue-dim:  rgba(37,99,235,.10);
+      --blue-dim2: rgba(37,99,235,.06);
+      --surface:   #ffffff;
+      --border:    #e5e7eb;
+
+      /* dark hero/footer */
+      --ink:       #0f172a;
+      --ink2:      #1e293b;
+      --ink-bdr:   #334155;
+      --slate:     #94a3b8;
+
+      /* accent palette — same as app ACCENT_COLOURS */
+      --c-blue:    #3b82f6;
+      --c-blue-bg: #eff6ff;
+      --c-violet:  #8b5cf6;
+      --c-violet-bg: #f5f3ff;
+      --c-emerald: #10b981;
+      --c-emerald-bg: #ecfdf5;
+      --c-amber:   #f59e0b;
+      --c-amber-bg:#fffbeb;
+
+      --body: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --w:    1440px;
+      --pad-x: clamp(20px, 5vw, 100px);
+      --r: 0.5rem;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--body);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3, h4 { font-weight: inherit; line-height: 1.15; }
+
+    /* ─── LAYOUT ──────────────────────────────────────── */
+    .wrap { max-width: var(--w); margin: 0 auto; padding-left: var(--pad-x); padding-right: var(--pad-x); }
+
+    /* ─── CHIPS & TYPOGRAPHY ──────────────────────────── */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--blue);
+      background: var(--blue-dim);
+      border: 1px solid rgba(37,99,235,.2);
+      padding: 4px 14px; border-radius: 99px;
+    }
+    .eyebrow-dark {
+      color: #93c5fd;
+      background: rgba(37,99,235,.18);
+      border-color: rgba(147,197,253,.25);
+    }
+    .section-title {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-top: 14px; margin-bottom: 14px;
+      color: var(--fg);
+    }
+    .section-title-light { color: #f1f5f9; }
+    .section-body { font-size: clamp(15px, 1.4vw, 17px); color: var(--muted); line-height: 1.75; max-width: 520px; }
+    .section-body-light { color: var(--slate); }
+
+    /* ─── BUTTONS ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: var(--body); font-weight: 700; font-size: 15px;
+      padding: 13px 26px; border-radius: calc(var(--r) + 2px); border: none; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 18px rgba(37,99,235,.3); }
+    .btn-blue:hover { background: var(--blue-hi); box-shadow: 0 8px 28px rgba(37,99,235,.45); }
+    .btn-outline-dark {
+      background: transparent; color: #f1f5f9;
+      border: 1px solid rgba(241,245,249,.2);
+    }
+    .btn-outline-dark:hover { border-color: rgba(147,197,253,.5); background: rgba(37,99,235,.12); color: #93c5fd; }
+    .btn-outline-light {
+      background: transparent; color: var(--blue);
+      border: 1px solid rgba(37,99,235,.3);
+    }
+    .btn-outline-light:hover { border-color: var(--blue); background: var(--blue-dim); }
+
+    /* ─── NAV ─────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 62px;
+      background: rgba(15,23,42,.9);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(51,65,85,.8);
+      display: flex; align-items: center;
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .nav-logo { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: #f1f5f9; }
+    .nav-logo em { color: var(--blue-hi); font-style: normal; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--slate); transition: color .2s; }
+    .nav-links a:hover { color: #f1f5f9; }
+    .nav-cta { padding: 8px 18px; font-size: 14px; }
+
+    .nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+    .nav-burger span { display: block; width: 24px; height: 2px; background: #f1f5f9; border-radius: 2px; transition: transform .3s, opacity .3s; }
+    .nav-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-burger.open span:nth-child(2) { opacity: 0; }
+    .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav-mobile {
+      display: none; position: fixed; top: 62px; left: 0; right: 0;
+      background: rgba(15,23,42,.97); border-bottom: 1px solid var(--ink-bdr);
+      padding: 24px var(--pad-x) 32px; z-index: 199;
+      flex-direction: column; gap: 18px;
+    }
+    .nav-mobile.open { display: flex; }
+    .nav-mobile a { font-size: 17px; font-weight: 500; color: #f1f5f9; padding: 8px 0; border-bottom: 1px solid var(--ink-bdr); }
+    .nav-mobile a:last-child { border: none; }
+
+    /* ─── HERO ────────────────────────────────────────── */
+    .hero {
+      padding-top: 130px; padding-bottom: 96px;
+      background: var(--ink);
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; pointer-events: none; border-radius: 50%;
+    }
+    .hero-glow-1 {
+      width: 800px; height: 800px; top: -300px; right: -150px;
+      background: radial-gradient(circle, rgba(37,99,235,.12) 0%, transparent 65%);
+      animation: floatA 9s ease-in-out infinite;
+    }
+    .hero-glow-2 {
+      width: 500px; height: 500px; bottom: -150px; left: 0%;
+      background: radial-gradient(circle, rgba(37,99,235,.07) 0%, transparent 65%);
+      animation: floatB 13s ease-in-out infinite;
+    }
+    @keyframes floatA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-24px,24px) scale(1.06)} }
+    @keyframes floatB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(16px,-16px) scale(1.04)} }
+
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 520px; gap: 72px;
+      align-items: center; position: relative;
+    }
+    .hero-eyebrow { margin-bottom: 22px; }
+    .hero-h1 {
+      font-size: clamp(48px, 6.5vw, 88px);
+      font-weight: 800; letter-spacing: -.03em; line-height: .97;
+      color: #f1f5f9; margin-bottom: 24px;
+    }
+    .hero-h1 .accent { color: var(--blue-hi); display: block; }
+    .hero-sub {
+      font-size: clamp(16px, 1.5vw, 18px);
+      color: var(--slate); line-height: 1.7; max-width: 440px; margin-bottom: 38px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-trust { display: flex; gap: 22px; margin-top: 26px; flex-wrap: wrap; }
+    .trust-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--slate); }
+    .trust-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-hi); flex-shrink: 0; }
+
+    /* ─── APP WINDOW (hero) ───────────────────────────── */
+    .app-window {
+      background: var(--surface);
+      border: 1px solid var(--ink-bdr);
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(37,99,235,.1);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+    @keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    .app-titlebar {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .app-dots { display: flex; gap: 6px; }
+    .app-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .app-dot-r { background: #f87171; }
+    .app-dot-a { background: #fbbf24; }
+    .app-dot-g { background: #4ade80; }
+    .app-win-title { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .app-win-date  { font-size: 11px; color: var(--muted); }
+
+    .app-kpis {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .app-kpi { padding: 14px 16px; border-right: 1px solid var(--border); }
+    .app-kpi:last-child { border-right: none; }
+    .app-kpi-val { font-size: 22px; font-weight: 700; color: var(--fg); letter-spacing: -.01em; }
+    .app-kpi-val.blue { color: var(--blue); }
+    .app-kpi-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+    .app-pro-row { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .app-pro-row:last-child { border-bottom: none; }
+    .app-pro-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .app-pro-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .app-pro-name { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .app-pro-count { font-size: 11px; color: var(--muted); }
+    .app-cards { display: flex; gap: 8px; }
+    .app-card {
+      border-radius: 8px; border-left: 4px solid; padding: 7px 10px; min-width: 110px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .app-card-time { font-size: 11px; font-weight: 600; }
+    .app-card-name { font-size: 12px; font-weight: 500; color: var(--fg); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+    .app-card-svc  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+    /* ─── SECTIONS ────────────────────────────────────── */
+    .section { padding: clamp(64px, 7vw, 100px) 0; background: var(--bg); }
+    .section-white { background: var(--surface); }
+    .section-dark { background: var(--ink); }
+
+    /* ─── DIVIDERS ────────────────────────────────────── */
+    .section-white + .section,
+    .section + .section-white { border-top: 1px solid var(--border); }
+
+    /* ─── PROBLEM CARDS ────────────────────────────────── */
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 52px; }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 32px 28px;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .p-card:hover { transform: translateY(-5px); border-color: rgba(37,99,235,.3); box-shadow: 0 12px 32px rgba(0,0,0,.07); }
+    .p-icon  { font-size: 32px; margin-bottom: 18px; display: block; }
+    .p-title { font-size: 18px; font-weight: 700; color: var(--fg); margin-bottom: 10px; }
+    .p-body  { font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .p-tag {
+      display: inline-block; margin-top: 16px;
+      font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: #dc2626; background: #fef2f2; border: 1px solid #fecaca;
+      padding: 3px 10px; border-radius: 99px;
+    }
+
+    /* ─── COMPARISON ─────────────────────────────────── */
+    .cmp-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+      margin-top: 52px;
+    }
+    .cmp-card {
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cmp-head {
+      padding: 20px 28px 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cmp-head-icon { font-size: 24px; }
+    .cmp-head-label { font-size: 16px; font-weight: 700; }
+    .cmp-head-sub   { font-size: 12px; margin-top: 2px; }
+
+    .cmp-card-bad  .cmp-head { background: #fef2f2; border-bottom: 1px solid #fecaca; }
+    .cmp-card-bad  .cmp-head-label { color: #991b1b; }
+    .cmp-card-bad  .cmp-head-sub   { color: #ef4444; }
+    .cmp-card-good .cmp-head { background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
+    .cmp-card-good .cmp-head-label { color: #1d4ed8; }
+    .cmp-card-good .cmp-head-sub   { color: #2563eb; }
+
+    .cmp-body { padding: 8px 0; background: var(--surface); }
+    .cmp-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 28px; border-bottom: 1px solid #f3f4f6;
+    }
+    .cmp-row:last-child { border-bottom: none; }
+    .cmp-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    }
+    .cmp-icon-x    { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .cmp-icon-ok   { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+    .cmp-row-text  { font-size: 14px; color: var(--fg); line-height: 1.5; }
+    .cmp-row-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .cmp-card-bad  .cmp-row-text { color: #6b7280; }
+    .cmp-card-bad  .cmp-row-text s { text-decoration-color: #ef4444; }
+
+    .cmp-footer-bad  { padding: 14px 28px; background: #fff5f5; border-top: 1px solid #fecaca; font-size: 12px; color: #b91c1c; font-weight: 600; }
+    .cmp-footer-good { padding: 14px 28px; background: #eff6ff; border-top: 1px solid #bfdbfe; font-size: 12px; color: #1d4ed8; font-weight: 600; }
+
+    @media (max-width: 700px) {
+      .cmp-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── STEPS ───────────────────────────────────────── */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+      margin-top: 60px; position: relative;
+    }
+    .steps-grid::after {
+      content: ''; position: absolute; top: 24px;
+      left: calc(100%/6); right: calc(100%/6); height: 1px;
+      background: linear-gradient(to right, transparent, rgba(37,99,235,.25), rgba(37,99,235,.25), transparent);
+      pointer-events: none;
+    }
+    .step { padding: 0 28px; position: relative; }
+    .step:first-child { padding-left: 0; }
+    .step:last-child  { padding-right: 0; }
+    .step-num {
+      font-size: 13px; font-weight: 700; letter-spacing: .06em;
+      color: var(--blue); background: var(--blue-dim);
+      border: 1px solid rgba(37,99,235,.25);
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+    .step-title { font-size: 18px; font-weight: 700; color: var(--fg); margin-bottom: 10px; }
+    .step-body  { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ─── SPLIT GRID ──────────────────────────────────── */
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+    .split-grid.reverse { direction: rtl; }
+    .split-grid.reverse > * { direction: ltr; }
+
+    .feat-list { display: flex; flex-direction: column; gap: 24px; }
+    .feat { display: flex; gap: 16px; transition: transform .22s; }
+    .feat:hover { transform: translateX(3px); }
+    .feat-icon {
+      width: 42px; height: 42px; border-radius: 9px;
+      background: var(--blue-dim); border: 1px solid rgba(37,99,235,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      transition: background .2s, transform .2s;
+    }
+    .feat:hover .feat-icon { background: rgba(37,99,235,.16); transform: scale(1.08); }
+    .feat-title { font-size: 15px; font-weight: 700; color: var(--fg); margin-bottom: 3px; }
+    .feat-body  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ─── AGENDA MOCK (section) ───────────────────────── */
+    .mock-window {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.08);
+    }
+    .mock-head {
+      background: #f9fafb; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .mock-head-title { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .mock-head-sub   { font-size: 11px; color: var(--muted); }
+
+    .pro-row { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .pro-row:last-child { border-bottom: none; }
+    .pro-hd  { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .pro-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .pro-name  { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .pro-count { font-size: 11px; color: var(--muted); }
+    .pro-cards { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pro-card {
+      border-radius: 8px; border-left: 4px solid; padding: 8px 10px; min-width: 115px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    }
+    .pc-time { font-size: 11px; font-weight: 600; margin-bottom: 2px; }
+    .pc-name { font-size: 12px; font-weight: 500; color: var(--fg); }
+    .pc-svc  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .pc-free {
+      border-left: 4px solid #d1d5db; background: #f9fafb;
+      border-radius: 8px; padding: 8px 10px; min-width: 90px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--muted);
+    }
+    .mock-note {
+      padding: 12px 16px; background: #f0f9ff;
+      border-top: 1px solid #bae6fd;
+      font-size: 12px; color: #0369a1; line-height: 1.55;
+    }
+
+    /* ─── METRICS MOCK ────────────────────────────────── */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-radius: 0; }
+    .kpi-tile {
+      background: var(--surface); padding: 18px 20px;
+    }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val   { font-size: 26px; font-weight: 700; color: var(--fg); letter-spacing: -.01em; margin-top: 4px; }
+    .kpi-sub   { font-size: 11px; color: #16a34a; margin-top: 4px; }
+    .kpi-sub-warn { color: #d97706; }
+
+    .bar-chart-wrap { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .bar-chart-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .bar-day  { font-size: 11px; color: var(--muted); min-width: 28px; }
+    .bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .bar-fill  { height: 100%; background: var(--blue); border-radius: 4px; }
+    .bar-cnt  { font-size: 11px; color: var(--muted); min-width: 20px; text-align: right; }
+
+    /* ─── CLIENTS MOCK ────────────────────────────────── */
+    .client-list { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+    .client-list-head {
+      background: #f9fafb; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .client-search {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 10px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .client-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; border-bottom: 1px solid #f3f4f6;
+    }
+    .client-row:last-child { border-bottom: none; }
+    .client-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .client-info { flex: 1; }
+    .client-name-txt { font-size: 13px; font-weight: 600; color: var(--fg); }
+    .client-phone-txt { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .client-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 99px;
+    }
+    .badge-frequente  { background: #dbeafe; color: #1d4ed8; }
+    .badge-regular    { background: #f3f4f6; color: var(--muted); }
+    .badge-esporadico { background: #fef2f2; color: #dc2626; }
+
+    /* ─── WHATSAPP MOCK ───────────────────────────────── */
+    .wa-window {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.08);
+    }
+    .wa-head {
+      background: #075e54; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .wa-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #128c7e; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .wa-name   { font-size: 13px; font-weight: 600; color: #fff; }
+    .wa-status { font-size: 11px; color: rgba(255,255,255,.65); margin-top: 1px; }
+    .wa-online { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-left: auto; box-shadow: 0 0 0 2px #075e54, 0 0 8px #4ade80; animation: blink 2.5s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{box-shadow:0 0 0 2px #075e54,0 0 8px #4ade80} 50%{box-shadow:0 0 0 2px #075e54,0 0 18px #4ade80;opacity:.6} }
+
+    .wa-body {
+      background: #e5ddd5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath d='M20 20h4v4h-4zM60 20h4v4h-4zM100 20h4v4h-4zM140 20h4v4h-4zM180 20h4v4h-4zM20 60h4v4h-4zM60 60h4v4h-4zM100 60h4v4h-4zM140 60h4v4h-4zM180 60h4v4h-4zM20 100h4v4h-4zM60 100h4v4h-4zM100 100h4v4h-4zM140 100h4v4h-4zM180 100h4v4h-4zM20 140h4v4h-4zM60 140h4v4h-4zM100 140h4v4h-4zM140 140h4v4h-4zM180 140h4v4h-4zM20 180h4v4h-4zM60 180h4v4h-4zM100 180h4v4h-4zM140 180h4v4h-4zM180 180h4v4h-4z' fill='rgba(0,0,0,.04)'/%3E%3C/svg%3E") repeat;
+      padding: 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .wa-msg-row { display: flex; flex-direction: column; }
+    .wa-msg-row.out { align-items: flex-end; }
+    .wa-bubble {
+      max-width: 82%; padding: 8px 12px 6px;
+      border-radius: 8px; font-size: 13px; line-height: 1.5;
+      box-shadow: 0 1px 2px rgba(0,0,0,.12);
+    }
+    .wa-in  { background: #fff; color: #111; border-top-left-radius: 2px; }
+    .wa-out { background: #d9fdd3; color: #111; border-top-right-radius: 2px; }
+    .wa-time { font-size: 10px; color: rgba(0,0,0,.45); margin-top: 2px; text-align: right; padding-right: 2px; }
+    .wa-note {
+      border-top: 1px solid var(--border); padding: 12px 16px;
+      background: #f0fdf4; font-size: 12px; color: #15803d; line-height: 1.55;
+    }
+    .wa-note strong { color: #166534; }
+
+    /* ─── PRICING ─────────────────────────────────────── */
+    .price-card {
+      max-width: 460px; margin: 52px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 12px; padding: 48px 44px;
+      position: relative; box-shadow: 0 16px 60px rgba(0,0,0,.08);
+    }
+    .price-badge {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      background: var(--blue); color: #fff;
+      font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 16px; border-radius: 99px; white-space: nowrap;
+    }
+    .price-from   { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+    .price-val    { font-size: 58px; font-weight: 800; color: var(--fg); letter-spacing: -.03em; line-height: 1; }
+    .price-val span { font-size: 20px; color: var(--muted); vertical-align: top; margin-top: 12px; display: inline-block; }
+    .price-period { font-size: 13px; color: var(--muted); margin-bottom: 30px; margin-top: 4px; }
+    .price-list   { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; }
+    .price-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--fg); }
+    .price-check {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue-dim); border: 1px solid rgba(37,99,235,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: var(--blue); flex-shrink: 0;
+    }
+    .price-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+    /* ─── TESTIMONIALS ────────────────────────────────── */
+    .depo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 52px; }
+    .depo-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 28px 24px; transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .depo-card:hover { transform: translateY(-4px); border-color: rgba(37,99,235,.25); box-shadow: 0 10px 28px rgba(0,0,0,.06); }
+    .depo-quote { font-family: Georgia, serif; font-size: 60px; color: var(--blue-dim); line-height: .8; margin-bottom: 6px; user-select: none; }
+    .depo-text  { font-size: 14px; color: var(--fg); line-height: 1.75; margin-bottom: 20px; }
+    .depo-name  { font-size: 13px; font-weight: 700; color: var(--fg); }
+    .depo-role  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ─── FAQ ─────────────────────────────────────────── */
+    .faq-wrap { max-width: 680px; margin: 48px auto 0; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item:first-child { border-top: 1px solid var(--border); }
+    .faq-btn {
+      width: 100%; background: none; border: none; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 4px; font-size: 15px; font-weight: 600; color: var(--fg);
+      font-family: var(--body); text-align: left; gap: 16px; transition: color .2s;
+    }
+    .faq-btn:hover { color: var(--blue); }
+    .faq-arrow { font-size: 18px; color: var(--blue); transition: transform .35s cubic-bezier(.22,.61,.36,1); flex-shrink: 0; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-ans {
+      overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height .4s cubic-bezier(.22,.61,.36,1), opacity .35s ease, padding .3s ease;
+      font-size: 14px; color: var(--muted); line-height: 1.75; padding: 0 4px;
+    }
+    .faq-item.open .faq-ans { max-height: 220px; opacity: 1; padding-bottom: 20px; }
+
+    /* ─── CTA FINAL ────────────────────────────────────── */
+    .cta-section { padding: clamp(72px, 9vw, 112px) 0; text-align: center; background: var(--ink); }
+    .cta-badges { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .cta-badge  { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--slate); }
+    .cta-dot    { width: 5px; height: 5px; border-radius: 50%; background: var(--blue-hi); }
+
+    /* ─── FOOTER ──────────────────────────────────────── */
+    footer { border-top: 1px solid var(--ink-bdr); background: var(--ink); padding: 36px 0; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-logo { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #f1f5f9; }
+    .footer-logo em { color: var(--blue-hi); font-style: normal; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--slate); transition: color .2s; }
+    .footer-links a:hover { color: #f1f5f9; }
+    .footer-copy { font-size: 12px; color: var(--slate); }
+
+    /* ─── SCROLL REVEAL ───────────────────────────────── */
+    .js-on [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1); }
+    .js-on [data-reveal="left"]  { transform: translateX(-32px); }
+    .js-on [data-reveal="right"] { transform: translateX(32px); }
+    .js-on [data-reveal].visible { opacity: 1; transform: translate(0); }
+    .js-on [data-reveal][data-delay="1"] { transition-delay: .1s; }
+    .js-on [data-reveal][data-delay="2"] { transition-delay: .2s; }
+    .js-on [data-reveal][data-delay="3"] { transition-delay: .3s; }
+
+    /* ─── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 52px; }
+      .hero-grid > *:last-child { max-width: 520px; margin: 0 auto; width: 100%; }
+      .split-grid { grid-template-columns: 1fr; gap: 44px; }
+      .split-grid.reverse { direction: ltr; }
+      .problem-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid { grid-template-columns: 1fr; gap: 36px; }
+      .steps-grid::after { display: none; }
+      .step { padding: 0 !important; }
+      .depo-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 700px) {
+      :root { --pad-x: 20px; }
+      .nav-links { display: none; }
+      .nav-cta-desktop { display: none; }
+      .nav-burger { display: flex; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .depo-grid { grid-template-columns: 1fr; }
+      .price-card { padding: 36px 20px; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; justify-content: center; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="nav-logo">Barber<em>CRM</em></a>
+    <ul class="nav-links">
+      <li><a href="#problema">Problema</a></li>
+      <li><a href="#como-funciona">Como Funciona</a></li>
+      <li><a href="#funcionalidades">Funcionalidades</a></li>
+      <li><a href="#preco">Planos</a></li>
+    </ul>
+    <a href="#contato" class="btn btn-blue nav-cta nav-cta-desktop">Falar com Especialista</a>
+    <button class="nav-burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <a href="#problema" class="nav-mob-link">Problema</a>
+  <a href="#como-funciona" class="nav-mob-link">Como Funciona</a>
+  <a href="#funcionalidades" class="nav-mob-link">Funcionalidades</a>
+  <a href="#preco" class="nav-mob-link">Planos</a>
+  <a href="#contato" class="btn btn-blue" style="margin-top:8px">Falar com Especialista</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow" data-reveal>
+          <span class="eyebrow eyebrow-dark">💈 CRM completo para barbearias</span>
+        </div>
+        <h1 class="hero-h1" data-reveal data-delay="1">
+          Sua barbearia<br>organizada,
+          <span class="accent">sua agenda cheia</span>
+        </h1>
+        <p class="hero-sub" data-reveal data-delay="2">
+          Sistema de gestão com agenda visual por profissional, histórico de clientes, métricas de faturamento e IA que agenda pelo WhatsApp — tudo integrado, sem complicação.
+        </p>
+        <div class="hero-actions" data-reveal data-delay="3">
+          <a href="#contato" class="btn btn-blue">💬 Falar com Especialista</a>
+          <a href="#como-funciona" class="btn btn-outline-dark">Ver como funciona →</a>
+        </div>
+        <div class="hero-trust" data-reveal data-delay="3">
+          <span class="trust-item"><span class="trust-dot"></span>Instalação assistida</span>
+          <span class="trust-item"><span class="trust-dot"></span>Suporte em português</span>
+          <span class="trust-item"><span class="trust-dot"></span>Cancele a qualquer hora</span>
+        </div>
+      </div>
+
+      <!-- App window replica -->
+      <div class="app-window" data-reveal data-delay="2">
+        <div class="app-titlebar">
+          <div class="app-dots">
+            <span class="app-dot app-dot-r"></span>
+            <span class="app-dot app-dot-a"></span>
+            <span class="app-dot app-dot-g"></span>
+          </div>
+          <span class="app-win-title">BarberCRM — Agenda</span>
+          <span class="app-win-date">Hoje · quarta-feira</span>
+        </div>
+        <div class="app-kpis">
+          <div class="app-kpi">
+            <div class="app-kpi-val blue">12</div>
+            <div class="app-kpi-lbl">Agendamentos</div>
+          </div>
+          <div class="app-kpi">
+            <div class="app-kpi-val">R$840</div>
+            <div class="app-kpi-lbl">Receita prevista</div>
+          </div>
+          <div class="app-kpi">
+            <div class="app-kpi-val">3</div>
+            <div class="app-kpi-lbl">Horários livres</div>
+          </div>
+        </div>
+        <!-- Rodrigo row -->
+        <div class="app-pro-row">
+          <div class="app-pro-hd">
+            <span class="app-pro-dot" style="background:#3b82f6"></span>
+            <span class="app-pro-name">Rodrigo</span>
+            <span class="app-pro-count">(4)</span>
+          </div>
+          <div class="app-cards">
+            <div class="app-card" style="border-color:#93c5fd;background:#eff6ff">
+              <p class="app-card-time" style="color:#2563eb">09:00</p>
+              <p class="app-card-name">Carlos M.</p>
+              <p class="app-card-svc">Corte + Barba</p>
+            </div>
+            <div class="app-card" style="border-color:#93c5fd;background:#eff6ff">
+              <p class="app-card-time" style="color:#2563eb">11:00</p>
+              <p class="app-card-name">André Lima</p>
+              <p class="app-card-svc">Barba completa</p>
+            </div>
+            <div class="pc-free">Livre 14h</div>
+          </div>
+        </div>
+        <!-- Diego row -->
+        <div class="app-pro-row" style="border-bottom:none">
+          <div class="app-pro-hd">
+            <span class="app-pro-dot" style="background:#8b5cf6"></span>
+            <span class="app-pro-name">Diego</span>
+            <span class="app-pro-count">(3)</span>
+          </div>
+          <div class="app-cards">
+            <div class="app-card" style="border-color:#c4b5fd;background:#f5f3ff">
+              <p class="app-card-time" style="color:#7c3aed">10:30</p>
+              <p class="app-card-name">Lucas F.</p>
+              <p class="app-card-svc">Degradê</p>
+            </div>
+            <div class="app-card" style="border-color:#c4b5fd;background:#f5f3ff">
+              <p class="app-card-time" style="color:#7c3aed">13:00</p>
+              <p class="app-card-name">Pedro Costa</p>
+              <p class="app-card-svc">Corte</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="section section-white" id="problema">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>O problema</span>
+    <h2 class="section-title" data-reveal data-delay="1">Você perde dinheiro<br>toda vez que…</h2>
+    <p class="section-body" data-reveal data-delay="2">Sem um sistema, a barbearia cresce de memória — e memória falha.</p>
+    <div class="problem-grid">
+      <div class="p-card" data-reveal data-delay="1">
+        <span class="p-icon">📓</span>
+        <div class="p-title">Agenda no Caderno</div>
+        <p class="p-body">Conflito de horários, rasuras, nenhuma visão por profissional. Sem histórico, sem como escalar.</p>
+        <span class="p-tag">↑ Caos operacional</span>
+      </div>
+      <div class="p-card" data-reveal data-delay="2">
+        <span class="p-icon">🪑</span>
+        <div class="p-title">Cliente Não Aparece</div>
+        <p class="p-body">Sem confirmação automática, o no-show vira rotina. Cada horário perdido é dinheiro que foi embora.</p>
+        <span class="p-tag">↑ Receita perdida</span>
+      </div>
+      <div class="p-card" data-reveal data-delay="3">
+        <span class="p-icon">📵</span>
+        <div class="p-title">WhatsApp Sem Parar</div>
+        <p class="p-body">Você está com a tesoura na mão e o celular enchendo de mensagem. Quem não responde rápido perde o cliente.</p>
+        <span class="p-tag">↑ Clientes perdidos</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="section" id="como-funciona">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>Solução</span>
+    <h2 class="section-title" data-reveal data-delay="1">Configure em 3 passos,<br>funcionando no mesmo dia</h2>
+    <p class="section-body" data-reveal data-delay="2">Nossa equipe faz a instalação com você. Em menos de uma hora, o sistema está no ar.</p>
+    <div class="steps-grid">
+      <div class="step" data-reveal data-delay="1">
+        <div class="step-num">01</div>
+        <div class="step-title">Configure a Equipe</div>
+        <p class="step-body">Cadastre profissionais, horários de trabalho e catálogo de serviços com preços. Simples como preencher uma tabela.</p>
+      </div>
+      <div class="step" data-reveal data-delay="2">
+        <div class="step-num">02</div>
+        <div class="step-title">Conecte o WhatsApp</div>
+        <p class="step-body">Leia o QR Code com seu número atual. A IA assume as conversas de agendamento sem você mudar de número.</p>
+      </div>
+      <div class="step" data-reveal data-delay="3">
+        <div class="step-num">03</div>
+        <div class="step-title">Gerencie no Painel</div>
+        <p class="step-body">Acesse a agenda, perfil de clientes e métricas de qualquer dispositivo. Você e a equipe sempre sincronizados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARAÇÃO -->
+<section class="section section-white">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>Por que CRM?</span>
+    <h2 class="section-title" data-reveal data-delay="1">Não é só atendimento<br>por WhatsApp</h2>
+    <p class="section-body" data-reveal data-delay="2">Chatbot responde mensagem. CRM gerencia o negócio. A diferença aparece no caixa no final do mês.</p>
+
+    <div class="cmp-grid" data-reveal data-delay="1">
+      <!-- Coluna esquerda: só WhatsApp -->
+      <div class="cmp-card cmp-card-bad">
+        <div class="cmp-head">
+          <span class="cmp-head-icon">💬</span>
+          <div>
+            <div class="cmp-head-label">Só atendimento por WhatsApp</div>
+            <div class="cmp-head-sub">Agenda pelo app, controla no caderno</div>
+          </div>
+        </div>
+        <div class="cmp-body">
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-x">✕</span>
+            <div>
+              <div class="cmp-row-text">Sem agenda visual da equipe</div>
+              <div class="cmp-row-sub">Cada barbeiro controla por conta própria — conflito de horário acontece</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-x">✕</span>
+            <div>
+              <div class="cmp-row-text">Sem histórico de clientes</div>
+              <div class="cmp-row-sub">Não sabe quantas vezes o cliente veio, quanto gastou ou qual barbeiro prefere</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-x">✕</span>
+            <div>
+              <div class="cmp-row-text">Sem métricas de faturamento</div>
+              <div class="cmp-row-sub">Não sabe qual serviço vende mais, qual dia enche mais, nem o ticket médio</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-x">✕</span>
+            <div>
+              <div class="cmp-row-text">Sem controle de no-show</div>
+              <div class="cmp-row-sub">Cadeira vazia sem aviso, sem dado histórico para antecipar o problema</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-x">✕</span>
+            <div>
+              <div class="cmp-row-text">Agendamento isolado do negócio</div>
+              <div class="cmp-row-sub">O bot agenda, mas o dono ainda precisa reconciliar tudo manualmente</div>
+            </div>
+          </div>
+        </div>
+        <div class="cmp-footer-bad">Resultado: agenda cheia no WhatsApp, caos no resto.</div>
+      </div>
+
+      <!-- Coluna direita: BarberCRM -->
+      <div class="cmp-card cmp-card-good">
+        <div class="cmp-head">
+          <span class="cmp-head-icon">💈</span>
+          <div>
+            <div class="cmp-head-label">BarberCRM completo</div>
+            <div class="cmp-head-sub">IA no WhatsApp + gestão integrada</div>
+          </div>
+        </div>
+        <div class="cmp-body">
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-ok">✓</span>
+            <div>
+              <div class="cmp-row-text">Agenda visual por profissional</div>
+              <div class="cmp-row-sub">Todos os barbeiros em um painel, cores distintas, sem double-booking</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-ok">✓</span>
+            <div>
+              <div class="cmp-row-text">Histórico completo de cada cliente</div>
+              <div class="cmp-row-sub">Visitas, serviços, barbeiro favorito e total gasto — criado automaticamente</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-ok">✓</span>
+            <div>
+              <div class="cmp-row-text">Métricas de faturamento em tempo real</div>
+              <div class="cmp-row-sub">Receita, ticket médio, serviços mais vendidos e desempenho por barbeiro</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-ok">✓</span>
+            <div>
+              <div class="cmp-row-text">Taxa de no-show monitorada</div>
+              <div class="cmp-row-sub">Acompanhe a evolução mês a mês e tome decisões para reduzir as faltas</div>
+            </div>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-icon cmp-icon-ok">✓</span>
+            <div>
+              <div class="cmp-row-text">WhatsApp integrado à gestão</div>
+              <div class="cmp-row-sub">Cada agendamento via IA aparece no painel em tempo real — zero reconciliação manual</div>
+            </div>
+          </div>
+        </div>
+        <div class="cmp-footer-good">Resultado: agenda cheia e negócio sob controle.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONALIDADES — AGENDA -->
+<section class="section section-white" id="funcionalidades">
+  <div class="wrap">
+    <div class="split-grid">
+      <div class="mock-window" data-reveal="left">
+        <div class="mock-head">
+          <span class="mock-head-title">Agenda — Todos os Profissionais</span>
+          <span class="mock-head-sub">Hoje · semana</span>
+        </div>
+        <!-- Rodrigo -->
+        <div class="pro-row">
+          <div class="pro-hd">
+            <span class="pro-dot" style="background:#3b82f6"></span>
+            <span class="pro-name">Rodrigo</span>
+            <span class="pro-count">(4)</span>
+          </div>
+          <div class="pro-cards">
+            <div class="pro-card" style="border-color:#93c5fd;background:#eff6ff">
+              <p class="pc-time" style="color:#2563eb">09:00</p>
+              <p class="pc-name">Carlos Mendes</p>
+              <p class="pc-svc">Corte + Barba</p>
+            </div>
+            <div class="pro-card" style="border-color:#93c5fd;background:#eff6ff">
+              <p class="pc-time" style="color:#2563eb">14:00</p>
+              <p class="pc-name">André Lima</p>
+              <p class="pc-svc">Barba completa</p>
+            </div>
+            <div class="pc-free">11h livre</div>
+          </div>
+        </div>
+        <!-- Diego -->
+        <div class="pro-row">
+          <div class="pro-hd">
+            <span class="pro-dot" style="background:#8b5cf6"></span>
+            <span class="pro-name">Diego</span>
+            <span class="pro-count">(3)</span>
+          </div>
+          <div class="pro-cards">
+            <div class="pro-card" style="border-color:#c4b5fd;background:#f5f3ff">
+              <p class="pc-time" style="color:#7c3aed">10:30</p>
+              <p class="pc-name">Lucas Ferreira</p>
+              <p class="pc-svc">Degradê</p>
+            </div>
+            <div class="pro-card" style="border-color:#c4b5fd;background:#f5f3ff">
+              <p class="pc-time" style="color:#7c3aed">13:00</p>
+              <p class="pc-name">Pedro Costa</p>
+              <p class="pc-svc">Corte</p>
+            </div>
+          </div>
+        </div>
+        <!-- Marcos -->
+        <div class="pro-row" style="border-bottom:none">
+          <div class="pro-hd">
+            <span class="pro-dot" style="background:#10b981"></span>
+            <span class="pro-name">Marcos</span>
+            <span class="pro-count">(2)</span>
+          </div>
+          <div class="pro-cards">
+            <div class="pro-card" style="border-color:#6ee7b7;background:#ecfdf5">
+              <p class="pc-time" style="color:#059669">09:30</p>
+              <p class="pc-name">João Silva</p>
+              <p class="pc-svc">Corte</p>
+            </div>
+            <div class="pc-free">+ 2 livres</div>
+          </div>
+        </div>
+        <div class="mock-note">
+          🔒 Impossível double-booking — sistema bloqueia automaticamente slots ocupados.
+        </div>
+      </div>
+
+      <div data-reveal="right">
+        <span class="eyebrow">Agenda visual</span>
+        <h2 class="section-title">Uma visão de<br>toda a equipe</h2>
+        <p class="section-body" style="margin-bottom:32px">Chega de caderno e de pergunta "tem horário?". Você e a equipe veem tudo em tempo real.</p>
+        <div class="feat-list">
+          <div class="feat">
+            <div class="feat-icon">✂️</div>
+            <div>
+              <div class="feat-title">Por Profissional</div>
+              <p class="feat-body">Cada barbeiro tem sua faixa colorida. Filtre individualmente ou veja todos de uma vez.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🔒</div>
+            <div>
+              <div class="feat-title">Sem Double-Booking</div>
+              <p class="feat-body">Garantido por constraint no banco de dados, não só validação de front-end. Definitivo.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">📱</div>
+            <div>
+              <div class="feat-title">Qualquer Dispositivo</div>
+              <p class="feat-body">Painel responsivo: celular, tablet ou computador. Equipe sempre sincronizada em tempo real.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONALIDADES — MÉTRICAS -->
+<section class="section">
+  <div class="wrap">
+    <div class="split-grid reverse">
+      <div data-reveal="left">
+        <span class="eyebrow">Métricas</span>
+        <h2 class="section-title">Decisões com<br>dados, não chute</h2>
+        <p class="section-body" style="margin-bottom:32px">Faturamento, ticket médio, no-show, serviços mais vendidos — tudo por período selecionável.</p>
+        <div class="feat-list">
+          <div class="feat">
+            <div class="feat-icon">📊</div>
+            <div>
+              <div class="feat-title">Faturamento por Período</div>
+              <p class="feat-body">Esta semana, este mês, mês passado ou período personalizado. Compare e acompanhe o crescimento.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🏆</div>
+            <div>
+              <div class="feat-title">Serviços Mais Vendidos</div>
+              <p class="feat-body">Ajuste o catálogo ou precifique melhor com base em quais serviços geram mais receita.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">👥</div>
+            <div>
+              <div class="feat-title">Barbeiro Mais Ativo</div>
+              <p class="feat-body">Compare desempenho entre profissionais. Reconheça quem performa e identifique onde melhorar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-window" data-reveal="right">
+        <div class="mock-head">
+          <span class="mock-head-title">Métricas</span>
+          <span class="mock-head-sub">Este mês · junho 2025</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <div class="kpi-label">Agendamentos <span>📅</span></div>
+            <div class="kpi-val">248</div>
+            <div class="kpi-sub">↑ 12% vs. maio</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Faturamento <span>📈</span></div>
+            <div class="kpi-val">R$17.360</div>
+            <div class="kpi-sub">↑ 9% vs. maio</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Ticket Médio <span>✂️</span></div>
+            <div class="kpi-val">R$70</div>
+            <div class="kpi-sub" style="color:var(--muted)">Estável</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">No-show <span>⚠️</span></div>
+            <div class="kpi-val">4%</div>
+            <div class="kpi-sub kpi-sub-warn">↓ 8% vs. maio</div>
+          </div>
+        </div>
+        <div class="bar-chart-wrap">
+          <div class="bar-chart-title">Agendamentos por dia</div>
+          <div class="bar-row"><span class="bar-day">seg</span><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div><span class="bar-cnt">11</span></div>
+          <div class="bar-row"><span class="bar-day">ter</span><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div><span class="bar-cnt">15</span></div>
+          <div class="bar-row"><span class="bar-day">qua</span><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span class="bar-cnt">18</span></div>
+          <div class="bar-row"><span class="bar-day">qui</span><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><span class="bar-cnt">14</span></div>
+          <div class="bar-row"><span class="bar-day">sex</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-cnt">20</span></div>
+          <div class="bar-row"><span class="bar-day">sáb</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span class="bar-cnt">17</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONALIDADES — CLIENTES -->
+<section class="section section-white">
+  <div class="wrap">
+    <div class="split-grid">
+      <div class="client-list" data-reveal="left">
+        <div class="client-list-head">
+          <span class="mock-head-title">Clientes</span>
+          <div class="client-search">
+            <span style="font-size:12px">🔍</span>
+            <span>Buscar cliente…</span>
+          </div>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#3b82f6">CM</div>
+          <div class="client-info">
+            <div class="client-name-txt">Carlos Mendes</div>
+            <div class="client-phone-txt">+55 11 98765-4321</div>
+          </div>
+          <span class="client-badge badge-frequente">Frequente</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#8b5cf6">LF</div>
+          <div class="client-info">
+            <div class="client-name-txt">Lucas Ferreira</div>
+            <div class="client-phone-txt">+55 11 91234-5678</div>
+          </div>
+          <span class="client-badge badge-regular">Regular</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#10b981">AL</div>
+          <div class="client-info">
+            <div class="client-name-txt">André Lima</div>
+            <div class="client-phone-txt">+55 11 99988-7766</div>
+          </div>
+          <span class="client-badge badge-frequente">Frequente</span>
+        </div>
+        <div class="client-row">
+          <div class="client-avatar" style="background:#f59e0b">PC</div>
+          <div class="client-info">
+            <div class="client-name-txt">Pedro Costa</div>
+            <div class="client-phone-txt">+55 21 98877-6655</div>
+          </div>
+          <span class="client-badge badge-esporadico">Esporádico</span>
+        </div>
+        <div class="client-row" style="border-bottom:none">
+          <div class="client-avatar" style="background:#ef4444">JS</div>
+          <div class="client-info">
+            <div class="client-name-txt">João Silva</div>
+            <div class="client-phone-txt">+55 31 97766-5544</div>
+          </div>
+          <span class="client-badge badge-regular">Regular</span>
+        </div>
+      </div>
+
+      <div data-reveal="right">
+        <span class="eyebrow">Histórico completo</span>
+        <h2 class="section-title">Conheça cada<br>cliente de verdade</h2>
+        <p class="section-body" style="margin-bottom:32px">Todo corte, todo serviço, todo real gasto — registrado automaticamente no primeiro agendamento.</p>
+        <div class="feat-list">
+          <div class="feat">
+            <div class="feat-icon">📋</div>
+            <div>
+              <div class="feat-title">Histórico de Atendimentos</div>
+              <p class="feat-body">Serviço, profissional, data e valor de cada visita. Nunca mais perguntar "qual foi o último corte?"</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">⚡</div>
+            <div>
+              <div class="feat-title">Criado Automaticamente</div>
+              <p class="feat-body">Perfil do cliente criado no primeiro agendamento via WhatsApp. Zero digitação manual.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">⭐</div>
+            <div>
+              <div class="feat-title">Frequência Inteligente</div>
+              <p class="feat-body">Veja quem é Frequente, Regular ou Esporádico de relance. Identifique clientes que sumiram.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONALIDADES — WHATSAPP IA -->
+<section class="section">
+  <div class="wrap">
+    <div class="split-grid reverse">
+      <div data-reveal="left">
+        <span class="eyebrow">WhatsApp IA</span>
+        <h2 class="section-title">A IA agenda<br>enquanto você corta</h2>
+        <p class="section-body" style="margin-bottom:32px">Integrado direto à agenda. Quando a IA confirma um horário, ele aparece no painel em tempo real — sem intervenção manual.</p>
+        <div class="feat-list">
+          <div class="feat">
+            <div class="feat-icon">⚡</div>
+            <div>
+              <div class="feat-title">Integrado à Agenda</div>
+              <p class="feat-body">A IA consulta a disponibilidade real antes de confirmar. Nenhum agendamento em horário ocupado.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🎙️</div>
+            <div>
+              <div class="feat-title">Entende Áudios</div>
+              <p class="feat-body">Seu cliente pode mandar áudio no WhatsApp. A IA transcreve e responde normalmente.</p>
+            </div>
+          </div>
+          <div class="feat">
+            <div class="feat-icon">🔄</div>
+            <div>
+              <div class="feat-title">Cancelamento pelo Cliente</div>
+              <p class="feat-body">Cliente cancela pelo WhatsApp. O slot é liberado na hora, sem você precisar intervir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp replica -->
+      <div class="wa-window" data-reveal="right">
+        <div class="wa-head">
+          <div class="wa-avatar">💈</div>
+          <div>
+            <div class="wa-name">Barbearia do Pedro</div>
+            <div class="wa-status">Online agora</div>
+          </div>
+          <div class="wa-online"></div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-msg-row">
+            <div class="wa-bubble wa-in">Oi! Tem horário hoje pra corte e barba?</div>
+            <span class="wa-time">10:23</span>
+          </div>
+          <div class="wa-msg-row out">
+            <div class="wa-bubble wa-out">Oi! Tem sim 💈 Hoje temos:<br><strong>14h</strong> com Rodrigo<br><strong>16h</strong> com Diego<br><br>Qual prefere?</div>
+            <span class="wa-time">10:23 ✓✓</span>
+          </div>
+          <div class="wa-msg-row">
+            <div class="wa-bubble wa-in">14h com o Rodrigo! Quanto fica?</div>
+            <span class="wa-time">10:24</span>
+          </div>
+          <div class="wa-msg-row out">
+            <div class="wa-bubble wa-out">Corte + barba: <strong>R$ 75</strong>. Agendado! ✅<br>Te esperamos às 14h, rua XV, nº 210.</div>
+            <span class="wa-time">10:24 ✓✓</span>
+          </div>
+        </div>
+        <div class="wa-note">
+          ✅ <strong>Agendamento criado automaticamente</strong> na agenda do Rodrigo — zero intervenção manual.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTIMENTO -->
+<section class="section section-white" id="preco">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow" data-reveal>Investimento</span>
+    <h2 class="section-title" data-reveal data-delay="1">Menos que um corte por dia</h2>
+    <p class="section-body" style="margin:0 auto 0;max-width:460px" data-reveal data-delay="2">Se o sistema evitar <strong style="color:var(--blue)">1 no-show por semana</strong>, ele já se paga. O resto é lucro.</p>
+    <div class="price-card" data-reveal data-delay="1">
+      <div class="price-badge">Plano completo</div>
+      <div class="price-from">A partir de</div>
+      <div class="price-val"><span>R$</span>140</div>
+      <div class="price-period">/ mês · por barbearia</div>
+      <ul class="price-list">
+        <li><span class="price-check">✓</span> Agenda visual para toda a equipe</li>
+        <li><span class="price-check">✓</span> IA de agendamento via WhatsApp</li>
+        <li><span class="price-check">✓</span> Histórico completo de clientes</li>
+        <li><span class="price-check">✓</span> Métricas de faturamento e no-show</li>
+        <li><span class="price-check">✓</span> Sem double-booking, sem conflito</li>
+        <li><span class="price-check">✓</span> Instalação assistida pela nossa equipe</li>
+        <li><span class="price-check">✓</span> Suporte por WhatsApp</li>
+      </ul>
+      <a href="#contato" class="btn btn-blue" style="width:100%;justify-content:center;font-size:16px;padding:15px">Quero o BarberCRM</a>
+      <p class="price-note">Cancele a qualquer momento · Sem fidelidade</p>
+      <p class="price-note" style="margin-top:10px;color:#2563eb;font-weight:600">✦ Planos contratados por 1 ano têm condições especiais — consulte.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- FAQ -->
+<section class="section section-white">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow" data-reveal>Dúvidas frequentes</span>
+    <h2 class="section-title" data-reveal data-delay="1">Perguntas & Respostas</h2>
+    <div class="faq-wrap">
+      <div class="faq-item">
+        <button class="faq-btn" onclick="faq(this)">Preciso mudar o número do WhatsApp?<span class="faq-arrow">⌄</span></button>
+        <div class="faq-ans">Não. A IA conecta ao seu número atual via QR Code, igual ao WhatsApp Web. Você continua com o mesmo número e pode intervir nas conversas quando quiser.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-btn" onclick="faq(this)">O sistema aceita mais de um barbeiro?<span class="faq-arrow">⌄</span></button>
+        <div class="faq-ans">Sim. Sem limite de profissionais. Cada barbeiro tem sua própria agenda com cor distinta. A visão geral mostra todos em um único painel.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-btn" onclick="faq(this)">Como funciona a instalação?<span class="faq-arrow">⌄</span></button>
+        <div class="faq-ans">Nossa equipe faz a instalação com você por chamada ou WhatsApp. Em média 30 a 60 minutos. Você precisa de uma VPS — se não tiver, a gente indica e ajuda a configurar.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-btn" onclick="faq(this)">O que acontece se o cliente quiser cancelar?<span class="faq-arrow">⌄</span></button>
+        <div class="faq-ans">O cliente cancela pelo WhatsApp com a IA. O sistema valida o número, respeita a política de antecedência mínima que você configurou, e libera o horário automaticamente.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-btn" onclick="faq(this)">Consigo acessar de qualquer lugar?<span class="faq-arrow">⌄</span></button>
+        <div class="faq-ans">Sim. Painel acessível via navegador em qualquer dispositivo — celular, tablet ou computador. Seus barbeiros também podem ver a própria agenda pelo celular.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section" id="contato">
+  <div class="wrap">
+    <span class="eyebrow eyebrow-dark" data-reveal>Comece agora</span>
+    <h2 class="section-title section-title-light" style="max-width:620px;margin:14px auto 18px" data-reveal data-delay="1">
+      Sua barbearia organizada<br><span style="color:#60a5fa">a partir de hoje</span>
+    </h2>
+    <p class="section-body section-body-light" style="margin:0 auto 38px;text-align:center" data-reveal data-delay="2">
+      Fale com um especialista e veja como o BarberCRM se encaixa na sua barbearia.
+    </p>
+    <a href="https://wa.me/5548999526765?text=Olá! Quero saber mais sobre o BarberCRM" class="btn btn-blue" style="font-size:17px;padding:16px 40px" data-reveal data-delay="3">
+      💬 Falar com Especialista
+    </a>
+    <div class="cta-badges" data-reveal data-delay="3">
+      <span class="cta-badge"><span class="cta-dot"></span>Instalação assistida</span>
+      <span class="cta-badge"><span class="cta-dot"></span>Suporte em português</span>
+      <span class="cta-badge"><span class="cta-dot"></span>Cancele a qualquer hora</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-logo">Barber<em>CRM</em></div>
+    <div class="footer-links">
+      <a href="#">Termos de uso</a>
+      <a href="#">Privacidade</a>
+      <a href="#contato">Contato</a>
+    </div>
+    <p class="footer-copy">© 2025 BarberCRM. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js-on');
+
+  const burger = document.getElementById('burger');
+  const mobileNav = document.getElementById('nav-mobile');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileNav.classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-mob-link, .nav-mobile .btn').forEach(el => {
+    el.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mobileNav.classList.remove('open');
+    });
+  });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+  function faq(btn) {
+    const item = btn.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
